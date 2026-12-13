@@ -8,7 +8,7 @@ import os
 import sys
 from datetime import datetime
 
-from config import get_kst_today, get_week_range, DAY_NAMES
+from config import get_kst_today, get_last_completed_week_anchor, get_week_range, DAY_NAMES
 
 
 def log(msg: str) -> None:
@@ -25,7 +25,8 @@ def main() -> None:
     log('=== 주간 리포트 생성 시작 ===')
 
     # 1. 날짜 범위 결정
-    today = os.getenv('REPORT_DATE') or get_kst_today()
+    report_date = os.getenv('REPORT_DATE')
+    today = report_date or get_last_completed_week_anchor(get_kst_today())
     week = get_week_range(today)
     log(f'분석 기간: {week["monday"]} (월) ~ {week["sunday"]} (일)')
 

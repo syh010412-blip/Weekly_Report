@@ -29,6 +29,19 @@ def get_kst_today() -> str:
     return datetime.now(kst).strftime('%Y-%m-%d')
 
 
+def get_last_completed_week_anchor(today_str: str) -> str:
+    """자동 실행(REPORT_DATE 미지정) 시 기준일을 '가장 최근에 끝난 일요일'로 보정한다.
+    스케줄이 지연되어 KST 기준 다음 주로 넘어간 뒤에 실행되더라도,
+    보고 대상은 방금 끝난 한 주(월~일)가 되도록 한다."""
+    today = date.fromisoformat(today_str)
+    day_of_week = today.weekday()  # 0=월 ... 6=일
+    if day_of_week == 6:
+        return today_str
+    days_since_sunday = day_of_week + 1
+    last_sunday = today - timedelta(days=days_since_sunday)
+    return str(last_sunday)
+
+
 def get_week_range(today_str: str) -> dict:
     """해당 날짜가 속한 주 월~일 계산"""
     today = date.fromisoformat(today_str)
