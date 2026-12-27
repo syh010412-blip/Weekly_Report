@@ -2,7 +2,7 @@ name: Weekly Analysis Report
 
 on:
   schedule:
-    - cron: '0 6 * * 0'  # 매주 일요일 15:00 KST (= UTC 06:00)
+    - cron: '0 5 * * 0'  # 매주 일요일 14:00 KST (= UTC 05:00). GitHub 스케줄 큐 지연 버퍼 확보용으로 1시간 당김
   workflow_dispatch:
     inputs:
       report_date:
