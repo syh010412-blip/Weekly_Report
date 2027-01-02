@@ -12,6 +12,7 @@ REPORT_DB_ID = os.getenv('NOTION_REPORT_DB_ID') or '34da3bd9-3958-8007-82ee-efb7
 MONTHLY_REPORT_DB_ID = os.getenv('NOTION_MONTHLY_REPORT_DB_ID') or REPORT_DB_ID
 REHAB_DB_ID = os.getenv('NOTION_REHAB_DB_ID') or 'e6462d82-a461-419f-bd95-db0207ea7198'
 DIARY_DB_ID = os.getenv('NOTION_DIARY_DB_ID', '')
+HABIT_DB_ID = os.getenv('NOTION_HABIT_DB_ID') or '1c8a3bd9-3958-81cf-ba0d-fd3fd02c8318'
 
 # Anthropic
 ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY', '')

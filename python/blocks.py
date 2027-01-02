@@ -190,6 +190,47 @@ def build_rehab_section(
     return blocks
 
 
+# ── 습관 섹션 빌더 ──────────────────────────────────────────────
+
+def build_habit_section(habit_items: list[dict], habit_summary: dict | None) -> list[dict]:
+    blocks: list[dict] = [heading1('✅ 습관 트래커')]
+
+    if habit_summary is None:
+        blocks.append(paragraph([rt('습관 기록을 불러오지 못했습니다.', color='gray')]))
+        return blocks
+
+    total = habit_summary['total']
+    if total == 0:
+        blocks.append(paragraph([rt('이번 주 습관 기록 없음.', color='gray')]))
+        return blocks
+
+    blocks.append(table(['항목', '내용'], [
+        ['기록 일수', f'{total}일'],
+        ['평균 달성률', f'{habit_summary["avg_completion_rate"]}%'],
+        ['평균 기상', habit_summary['avg_wake_up'] or '-'],
+        ['평균 취침 (전날 밤)', habit_summary['avg_in_bed'] or '-'],
+    ]))
+    blocks.append(table(['습관', '달성 일수', '달성률'], [
+        [name, f'{count}/{total}일', f'{round(count / total * 100)}%']
+        for name, count in habit_summary['habit_counts'].items()
+    ]))
+
+    detail_rows = []
+    for item in habit_items:
+        missed = [name for name, done in item['habits'].items() if not done]
+        done_count = len(item['habits']) - len(missed)
+        detail_rows.append([
+            item['date'], item['in_bed'] or '-', item['wake_up'] or '-',
+            f'{done_count}/{len(item["habits"])}', ', '.join(missed) or '-',
+        ])
+    blocks.append(toggle_heading2(
+        f'📋 습관 일별 상세 ({total}일)',
+        table_chunked(['날짜', '취침 (전날 밤)', '기상', '달성', '체크 안 된 습관'], detail_rows),
+    ))
+
+    return blocks
+
+
 # ── 일기 섹션 빌더 ──────────────────────────────────────────────
 
 def build_diary_section(
@@ -270,6 +311,8 @@ def build_report_blocks(
     generated_diary: dict | None = None,
     rehab_analysis: dict | None = None,
     diary_analysis: dict | None = None,
+    habit_items: list[dict] | None = None,
+    habit_summary: dict | None = None,
 ) -> list[dict]:
     monday, sunday = week['monday'], week['sunday']
     blocks: list[dict] = []
@@ -432,6 +475,11 @@ def build_report_blocks(
     # ── 재활 기록 ─────────────────────────────────────────────────
     if rehab_items is not None and rehab_summary is not None:
         blocks.extend(build_rehab_section(rehab_items, rehab_summary, rehab_analysis=rehab_analysis))
+        blocks.append(divider())
+
+    # ── 습관 트래커 ───────────────────────────────────────────────
+    if habit_items is not None:
+        blocks.extend(build_habit_section(habit_items, habit_summary))
         blocks.append(divider())
 
     # ── 일기 ─────────────────────────────────────────────────────
