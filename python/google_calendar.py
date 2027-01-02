@@ -1,8 +1,10 @@
 """Google Calendar에서 주간 이벤트를 읽어오는 모듈."""
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from config import CALENDAR_EXCLUDE
+
+KST = timezone(timedelta(hours=9))
 
 _HARDCODED_CALENDAR_IDS = [
     'ko.south_korea#holiday@group.v.calendar.google.com',
@@ -28,8 +30,11 @@ def _parse_event(event: dict, calendar_name: str) -> dict:
         start_hour = end_hour = None
         duration_min = None
     else:
-        dt_start = datetime.fromisoformat(start_raw)
-        dt_end = datetime.fromisoformat(end_raw)
+        # API는 캘린더 설정에 따라 UTC로 시각을 줄 수 있으므로 KST로 통일한다.
+        # 날짜 분류와 시각 표시가 모두 이 문자열을 잘라 쓰기 때문에 여기서 변환해야 한다.
+        dt_start = datetime.fromisoformat(start_raw.replace('Z', '+00:00')).astimezone(KST)
+        dt_end = datetime.fromisoformat(end_raw.replace('Z', '+00:00')).astimezone(KST)
+        start_raw, end_raw = dt_start.isoformat(), dt_end.isoformat()
         start_hour = dt_start.hour + dt_start.minute / 60
         end_hour = dt_end.hour + dt_end.minute / 60
         duration_min = int((dt_end - dt_start).total_seconds() / 60)

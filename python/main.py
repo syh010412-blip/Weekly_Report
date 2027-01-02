@@ -83,6 +83,18 @@ def main() -> None:
         diary_items = []
         diary_summary = {'total': 0, 'mood_counts': {}}
 
+    # 3.7. 습관 트래커 수집
+    log('습관 트래커 수집 중...')
+    try:
+        from habit_reader import get_habits_for_week, summarize_habits
+        habit_items = get_habits_for_week(week['monday'], week['sunday'])
+        habit_summary = summarize_habits(habit_items)
+        log(f'습관 트래커: {habit_summary["total"]}일')
+    except Exception as err:
+        log(f'[경고] 습관 트래커 수집 실패 (계속 진행): {err}')
+        habit_items = []
+        habit_summary = None
+
     # 4. Claude AI 분석
     log('Claude AI 분석 중...')
     try:
@@ -125,7 +137,7 @@ def main() -> None:
     blocks = build_report_blocks(
         week, cal_by_date, inbox_items, inbox_summary, analysis,
         rehab_items, rehab_summary, diary_items, diary_summary, generated_diary,
-        rehab_analysis, diary_analysis,
+        rehab_analysis, diary_analysis, habit_items, habit_summary,
     )
     log(f'블록 {len(blocks)}개 생성')
 
