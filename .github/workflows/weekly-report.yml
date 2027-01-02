@@ -2,13 +2,18 @@ name: Weekly Analysis Report
 
 on:
   schedule:
-    - cron: '0 5 * * 0'  # 매주 일요일 14:00 KST (= UTC 05:00). GitHub 스케줄 큐 지연 버퍼 확보용으로 1시간 당김
+    - cron: '17 5 * * 0'  # 매주 일요일 14:17 KST (= UTC 05:17). 정각은 GitHub 예약이 몰려 지연·누락되기 쉬워 피함
   workflow_dispatch:
     inputs:
       report_date:
         description: '분석할 날짜 (YYYY-MM-DD). 비우면 오늘 기준 이번 주.'
         required: false
         default: ''
+
+# 예약 실행과 수동 실행이 겹치면 같은 주 페이지가 두 개 생길 수 있어 한 번에 하나씩 실행
+concurrency:
+  group: weekly-report
+  cancel-in-progress: false
 
 permissions:
   id-token: write
