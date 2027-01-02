@@ -18,6 +18,13 @@ python/token.json
 credentials.json
 python/credentials.json
 
+# Google 비밀 키 파일 (절대 커밋 금지)
+client_secret*.json
+*service[-_]account*.json
+gha-creds-*.json
+*.pem
+*.p12
+
 # 로그
 *.log
 python/report.log
